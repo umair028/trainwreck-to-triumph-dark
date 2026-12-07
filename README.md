@@ -1,9 +1,13 @@
 # Trainwreck to Triumph — Homepage Designs
 
-Two homepage designs for the Trainwreck to Triumph e-commerce store:
+Two homepage designs for the Trainwreck to Triumph e-commerce store.
 
-- [[`trainwreck-to-triumph-dark/`]([trainwreck-to-triumph-dark/](https://trainwreck-to-triumph-dark-trainwre.vercel.app): black and copper theme
-- [[`trainwreck-to-triumph-brown/`](trainwreck-to-triumph-brown/)](https://trainwreck-to-triumph-dark-trainwre.vercel.app/): warm brown and copper theme
+## Live demos
+
+| Design | Live site | Source |
+|---|---|---|
+| Dark: black and copper theme | **[View live](https://trainwreck-to-triumph-dark-trainwre-tau.vercel.app/)** | [`trainwreck-to-triumph-dark/`](trainwreck-to-triumph-dark/) |
+| Brown: warm brown and copper theme | **[View live](https://trainwreck-to-triumph-dark-trainwre.vercel.app/)** | [`trainwreck-to-triumph-brown/`](trainwreck-to-triumph-brown/) |
 
 Each folder stands alone: open its `index.html` in a browser.
 
