@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trainwreck to Triumph — Journals, Apparel, Mugs &amp; Encouragement Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=erode@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1C1410;          /* deep espresso */
+    --bg-2:#241A15;
+    --grid:rgba(197,138,96,.07);
+    --cream:#F7F2E9;
+    --sand:#E9DDCD;
+    --muted:#B8A796;
+    --copper:#C58A60;
+    --copper-deep:#A96542;
+    --line:rgba(247,242,233,.18);
+    --ink:#33251D;          /* nav + hero footer text: dark brown on the cream hero */
+    --ink-line:rgba(51,37,29,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{background:var(--cream);color:#33251D;font-family:'Poppins',sans-serif;font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{display:block}
+
+  /* ---------- NAV ---------- */
+  .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:22px 3.2vw;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+  .nav.hide{transform:translateY(-110%)}
+  .nav__logo img{height:44px;width:auto}
+  .nav__links{display:flex;gap:2.2vw;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .nav__links a{position:relative;opacity:.85;transition:opacity .3s}
+  .nav__links a::after{content:"";position:absolute;left:0;bottom:-4px;width:100%;height:1px;background:var(--copper);transform:scaleX(0);transform-origin:right;transition:transform .4s cubic-bezier(.7,0,.2,1)}
+  .nav__links a:hover{opacity:1}
+  .nav__links a:hover::after{transform:scaleX(1);transform-origin:left}
+  .nav__links a{color:var(--ink)}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;height:340vh}
+  .hero__stage{position:sticky;top:0;height:100vh;overflow:hidden;background:
+      linear-gradient(var(--grid) 1px,transparent 1px) 0 0/ 8.333vw 8.333vw,
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/ 8.333vw 8.333vw,
+      radial-gradient(ellipse at 50% 45%, #FBF8F2 0%, var(--cream) 70%)}
+
+  /* side columns: each holds two dimmed photos and drifts upward on scroll */
+  /* each column is an endless vertical ticker: the track holds the image set twice
+     and slides up by exactly half its height, so the loop is seamless */
+  /* --cw = card width, --gap = space between cards (about one card tall, like the reference).
+     Each column starts one card+gap above the screen so there is always a card coming in at the top.
+     Both columns move at the same speed, so the left/right stagger stays constant. */
+  .col{--cw:27vw;--gap:26vw;position:absolute;width:var(--cw);will-change:transform;z-index:1}
+  .col--l{left:5.2vw;top:calc(12vh - var(--cw)*1.03 - var(--gap))}
+  .col--r{right:5.2vw;top:calc(36vh - var(--cw)*1.03 - var(--gap))}
+  .col__track{display:flex;flex-direction:column;animation:colUp 140s linear infinite;will-change:transform}
+  @keyframes colUp{to{transform:translateY(-50%)}}
+  @media (prefers-reduced-motion:reduce){ .col__track{animation:none} }
+  .side{position:relative;width:100%;aspect-ratio:1/1.03;overflow:hidden;margin-bottom:var(--gap);flex-shrink:0}
+  .side img{width:100%;height:100%;object-fit:cover}
+  .side::after{content:"";position:absolute;inset:0;background:rgba(247,242,233,.55)}   /* soft cream wash */
+
+  .hero__head{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;z-index:3;width:100%}
+  .tag{display:flex;justify-content:center;overflow:hidden;width:min(360px,60vw);margin:0 auto 18px;
+       -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+  .tag__track{display:flex;flex-shrink:0;animation:tag 14s linear infinite}
+  .tag__item{display:flex;align-items:center;gap:14px;padding-right:14px;white-space:nowrap;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#7A6A5E}
+  .tag__item i{width:6px;height:6px;border-radius:50%;background:var(--copper)}
+  @keyframes tag{to{transform:translateX(-100%)}}
+  .hero__title{font-weight:400;font-size:clamp(44px,5.6vw,108px);line-height:1.08;letter-spacing:-.035em;color:#33251D}
+  .hero__title .ln{display:block;overflow:hidden;padding-bottom:.04em}
+  .hero__title .ln span{display:inline-block}
+  .hero__title em{font-style:normal;color:var(--copper-deep)}
+
+  /* center card: a real box that rises at a fixed size, then grows (always centered) to fill the screen.
+     Position/size are set by GSAP in px. */
+  .card{position:absolute;left:50%;top:0;width:25vw;height:31vw;overflow:hidden;z-index:4;will-change:transform,width,height;backface-visibility:hidden}
+  .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .reveal__cap{position:absolute;left:6vw;bottom:34px;z-index:2;text-align:left;opacity:0;white-space:nowrap}
+  .reveal__cap span{display:block;font-size:15px;font-weight:400;padding-bottom:10px;color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:10px;margin-top:26px;background:var(--copper-deep);color:#fff;font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:15px 26px;border-radius:0;position:relative;isolation:isolate;overflow:hidden}
+  .btn::before{content:"";position:absolute;inset:0;z-index:-1;background:#33251D;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .btn:hover::before{transform:scaleX(1)}
+  .btn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.6}
+
+  /* bottom corners — sit above everything */
+  .hero__foot{position:absolute;left:0;right:0;bottom:34px;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;padding:0 6vw;pointer-events:none}
+  .hero__foot > *{pointer-events:auto}
+  .foot__txt{font-size:12.5px;font-weight:400;letter-spacing:.04em;text-transform:uppercase;line-height:1.55;color:#5E4D42}
+  .foot__link{position:relative;font-size:15px;font-weight:400;padding-bottom:10px;color:var(--ink)}
+  .foot__link::before,.foot__link::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%}
+  .foot__link::before{background:var(--ink-line)}
+  .foot__link::after{background:var(--copper);width:30%;transition:width .5s cubic-bezier(.7,0,.2,1)}
+  .foot__link:hover::after{width:100%}
+
+  /* category pill (like the reference toolbar) */
+  .pillwrap{position:absolute;inset:0;z-index:7;pointer-events:none}
+  .pill{pointer-events:auto;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:7px;border-radius:0;background:rgba(36,26,21,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(197,138,96,.18)}
+  .pill a{display:grid;place-items:center;width:38px;height:38px;border-radius:0;background:rgba(247,242,233,.06);position:relative;transition:background .3s}
+  .pill a:hover{background:var(--copper-deep)}
+  .pill a svg{width:18px;height:18px;stroke:var(--cream);fill:none;stroke-width:1.5}
+  .pill a::after{content:attr(data-label);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);font-size:11px;letter-spacing:.06em;white-space:nowrap;background:var(--cream);color:var(--bg);padding:4px 9px;border-radius:0;opacity:0;pointer-events:none;transition:.25s}
+  .pill a:hover::after{opacity:1;transform:translate(-50%,0)}
+  .pill .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+  .pill .brand{width:auto;padding:0 12px;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--copper)}
+  .pill .brand::after{display:none}
+
+
+  /* ---------- NAV (simple: always visible, big readable links) ---------- */
+  .nav__links{font-size:16px;letter-spacing:.02em;text-transform:none;font-weight:400}
+  .nav__cart{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--ink)}
+  .nav__cart svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.6}
+  .nav__cart b{font-weight:500;background:var(--copper-deep);color:#fff;font-size:13px;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;padding:0 6px}
+  .nav__right{display:flex;align-items:center;gap:16px}
+
+  @media (max-width:820px){
+    .nav__links{display:none}
+    .nav__logo img{height:36px}
+    .col{--cw:40vw;--gap:34vw}
+    .col--l{left:4vw}
+    .col--r{right:4vw}
+    .hero__foot{flex-direction:column;align-items:flex-start;gap:14px;bottom:90px}
+    .foot__txt{font-size:11px}
+    .reveal__cap{max-width:86vw}
+  }
+
+
+  /* =========================================================
+     SECTIONS BELOW THE HERO (layout after essential.framer.media)
+     ========================================================= */
+  .pill-btn{display:inline-flex;align-items:center;gap:10px;background:#33251D;color:#fff;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;line-height:22.4px;padding:12px 24px;border-radius:0;position:relative;isolation:isolate;overflow:hidden}
+  .pill-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--copper-deep);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .pill-btn:hover::before{transform:scaleX(1)}
+  .pill-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+
+  /* Product cards (used by the two large cards section) */
+  .item{display:block}
+  .item__img{aspect-ratio:1.25/1;border-radius:12px;overflow:hidden;background:#E9DDCD}
+  .item__img img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .item:hover .item__img img{transform:scale(1.04)}
+  .item__meta{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-top:24px}
+  .item__meta h3{font-size:18px;line-height:25.2px;font-weight:500;color:#33251D}
+  .item__meta small{display:block;margin-top:6px;font-size:16px;line-height:22.4px;font-weight:500;color:#7A6A5E}
+  .item__price{flex-shrink:0;background:#EDE3D5;border-radius:100px;padding:10px 18px;font-size:16px;line-height:22.4px;font-weight:500;color:#33251D}
+
+  /* New This Season (after Eurus "Mystique"): tabs, 3x2 product grid, tall sticky feature photo */
+  .nts{position:relative;z-index:2;background:var(--cream);color:#33251D;font-family:'DM Sans',sans-serif;font-weight:500;padding:0 3.2vw 120px}
+  .nts::before{content:"";display:block;height:1px;background:rgba(51,37,29,.12);margin-bottom:72px}
+  .nts__head{text-align:center}
+  .nts__head h2{font-family:'Erode',Georgia,serif;font-weight:500;font-size:44px;line-height:52.8px;color:#33251D}
+  .nts__tabs{display:inline-flex;align-items:center;margin-top:26px}
+  .nts__tabs button{position:relative;background:none;border:0;cursor:pointer;font:500 14px/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7A6A5E;padding:13px 20px;transition:color .3s,background .3s}
+  .nts__tabs button + button::before{content:"";position:absolute;left:0;top:50%;width:1px;height:18px;margin-top:-9px;background:rgba(51,37,29,.18)}
+  .nts__tabs button:hover{color:#33251D}
+  .nts__tabs button[aria-selected="true"]{background:#33251D;color:var(--cream)}
+  .nts__tabs button[aria-selected="true"]::before,.nts__tabs button[aria-selected="true"] + button::before{display:none}
+  .nts__body{display:grid;grid-template-columns:3fr 2fr;gap:24px;margin-top:44px;align-items:stretch}
+  .nts__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 20px}
+  .pc{display:block;text-align:center}
+  .pc__img{position:relative;aspect-ratio:3/4;overflow:hidden;background:#EFE7DB}
+  .pc__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+  .pc__img img + img{opacity:0}
+  .pc:hover .pc__img img:first-child{opacity:0}
+  .pc:hover .pc__img img + img{opacity:1;transform:scale(1.04)}
+  .pc__badge{position:absolute;left:12px;top:12px;z-index:2;padding:5px 9px;background:rgba(247,242,233,.92);border:1px solid rgba(51,37,29,.2);font-size:12px;line-height:1;color:#33251D}
+  .pc__quick{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;padding:13px 0;background:#33251D;color:var(--cream);font-size:13px;letter-spacing:.08em;text-transform:uppercase;transform:translateY(calc(100% + 14px));transition:transform .45s cubic-bezier(.22,1,.36,1),background .3s}
+  .pc:hover .pc__quick{transform:none}
+  .pc__quick:hover{background:var(--copper-deep)}
+  .pc h3{margin-top:20px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#33251D}
+  .pc__price{display:block;margin-top:8px;font-size:15px;color:#7A6A5E}
+  .pc__type{display:block;margin-top:14px;padding-top:14px;border-top:1px solid rgba(51,37,29,.12);font-size:13px;letter-spacing:.04em;color:#8C7B6E}
+  .nts__feat{display:flex;flex-direction:column;align-self:stretch}   /* spans both product rows: photo fills, caption sits at the bottom */
+  .nts__featimg{position:relative;flex:1;overflow:hidden;background:#E9DDCD}
+  /* auto slideshow: photos crossfade every few seconds (no zoom) */
+  .nts__featimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+  .nts__featimg img.is-on{opacity:1}
+  .nts__dots{position:absolute;left:0;right:0;bottom:18px;z-index:2;display:flex;justify-content:center;gap:8px}
+  .nts__dots i{width:28px;height:2px;background:rgba(247,242,233,.45);overflow:hidden;position:relative}
+  .nts__dots i::after{content:"";position:absolute;inset:0;background:var(--cream);transform:scaleX(0);transform-origin:left}
+  .nts__dots i.is-on::after{animation:dotFill var(--dur,5s) linear forwards}
+  @keyframes dotFill{to{transform:scaleX(1)}}
+  .nts__featcap{text-align:center;padding:26px 20px 4px}
+  .nts__featcap h3{font-family:'Erode',Georgia,serif;font-weight:500;font-size:30px;line-height:36px;color:#33251D}
+  .nts__featcap p{margin:10px auto 20px;max-width:340px;font-size:16px;line-height:24px;color:#5E4D42}
+
+  /* Journey banner: full-width photo, copy on the open wall at the left */
+  .jb{position:relative;z-index:2;background:var(--cream);padding:0 3.2vw 60px}
+  .jb__frame{position:relative;aspect-ratio:1630/640;overflow:hidden;background:#8A5E40}
+  .jb__frame img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;will-change:transform}
+  .jb__frame::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(43,28,20,.55) 0%,rgba(43,28,20,.28) 34%,rgba(43,28,20,0) 58%)}
+  .jb__copy{position:absolute;left:6vw;top:13%;z-index:2;max-width:560px;color:var(--cream);font-family:'DM Sans',sans-serif;font-weight:500}
+  .jb__copy h2{font-family:'Erode',Georgia,serif;font-weight:500;font-size:clamp(40px,3.9vw,64px);line-height:1.08;letter-spacing:-.01em;color:var(--cream)}
+  .jb__copy h2 em{font-style:italic;color:#F0C9A4}
+  .jb__copy p{margin-top:20px;max-width:440px;font-size:18px;line-height:27px;color:rgba(247,242,233,.86)}
+  .jb__btns{display:flex;align-items:center;gap:26px;margin-top:34px}
+  .jb__btns .pill-btn{background:#2B1C14;padding:15px 28px;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+  .jb__link{position:relative;padding-bottom:6px;font-size:15px;letter-spacing:.04em;color:var(--cream)}
+  .jb__link::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:currentColor;transform-origin:left;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+  .jb__link:hover::after{transform:scaleX(.35)}
+
+  /* Shop by Style: four edge-to-edge category tiles */
+  .sbs{position:relative;z-index:2;background:var(--cream);color:#33251D;font-family:'DM Sans',sans-serif;font-weight:500;padding:120px 3.2vw 72px}
+  .sbs h2{text-align:center;font-family:'Erode',Georgia,serif;font-weight:500;font-size:44px;line-height:52.8px;color:#33251D;margin-bottom:36px}
+  .sbs__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .sbs__tile{display:block;text-align:center}
+  .sbs__img{aspect-ratio:3/4;overflow:hidden;background:#E9DDCD}
+  .sbs__img img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+  .sbs__tile:hover .sbs__img img{transform:scale(1.06)}
+  .sbs__tile span{position:relative;display:inline-block;margin-top:18px;padding-bottom:4px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#33251D}
+  .sbs__tile span::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--copper);transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+  .sbs__tile:hover span::after{transform:scaleX(1);transform-origin:left}
+
+  /* Two large product cards (hover: image softens, an eye button follows the pointer) */
+  .prodsec2{position:relative;z-index:2;background:var(--cream);color:#33251D;font-family:'DM Sans',sans-serif;font-weight:500;padding:0 3.2vw 40px}
+  .pgrid2{display:grid;grid-template-columns:repeat(2,1fr);gap:3vw}
+  .pgrid2 .item__img{position:relative;aspect-ratio:1.25/1;cursor:none}
+  .pgrid2 .item__img img{transition:filter .5s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  .pgrid2 .item:hover .item__img img{filter:blur(4px);transform:scale(1.03)}
+  .eye{position:absolute;left:0;top:0;z-index:2;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#F7F2E9;display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity .3s ease,transform .3s ease}
+  .eye svg{width:24px;height:24px;stroke:#33251D;fill:none;stroke-width:1.8}
+  .pgrid2 .item:hover .eye{opacity:1;transform:scale(1)}
+
+  /* Stats: round photos sit on a large circle and travel around it as you scroll */
+  .stats{position:relative;z-index:2;height:720px;overflow:hidden;background:var(--cream);color:#33251D;font-family:'DM Sans',sans-serif;font-weight:500}
+  .stats::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:222px;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(247,242,233,0),var(--cream) 72%)}
+  .ring{position:absolute;left:50%;top:620px;width:0;height:0}
+  .orb{position:absolute;left:0;top:0;padding:6px;border-radius:50%;background:#E9DDCD;will-change:transform}
+  .orb img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .stats__txt{position:absolute;left:50%;top:255px;transform:translateX(-50%);width:640px;text-align:center;z-index:3}
+  .stats__tag{display:inline-block;padding:8px 18px;border-radius:100px;background:#EDE3D5;border:1px solid rgba(51,37,29,.08);font-size:16px;line-height:22.4px}
+  .stats h2{margin-top:24px;font-family:'Erode',Georgia,serif;font-weight:500;font-size:56px;line-height:67.2px;color:#33251D}
+  .stats h2 span{display:block;color:#8C7B6E}
+  .stats p{margin:24px auto 28px;max-width:360px;font-size:18px;line-height:25.2px;color:#5E4D42}
+
+  /* FAQ */
+  .faq2{position:relative;z-index:2;background:var(--cream);color:#33251D;font-family:'DM Sans',sans-serif;font-weight:500;padding:40px 3.2vw 120px;text-align:center}
+  .faq2 h2{margin-top:24px;font-family:'Erode',Georgia,serif;font-weight:500;font-size:56px;line-height:67.2px;color:#33251D}
+  .faq2 h2 span{color:#8C7B6E}
+  .faq2 > p{margin:24px auto 28px;max-width:340px;font-size:18px;line-height:25.2px;color:#5E4D42}
+  .faq2__list{width:600px;margin:52px auto 0;display:flex;flex-direction:column;gap:12px;text-align:left}
+  .faq2 details{background:#EFE7DB;border:1px solid rgba(51,37,29,.08);border-radius:10px;overflow:hidden}
+  .faq2 summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:15px 16px;font-size:20px;line-height:24px;color:#33251D}
+  .faq2 summary::-webkit-details-marker{display:none}
+  .faq2 summary svg{flex-shrink:0;width:20px;height:20px;stroke:#33251D;fill:none;stroke-width:1.8;transition:transform .5s cubic-bezier(.22,1.25,.36,1)}
+  .faq2 details.is-open summary svg{transform:rotate(180deg)}
+  .faq2 details p{padding:0 16px 18px;font-size:17px;line-height:26px;color:#5E4D42}
+
+  /* Footer */
+  .ft{position:relative;z-index:2;background:var(--bg);color:var(--cream);font-family:'DM Sans',sans-serif;font-weight:500;padding:84px 6.8vw 0;overflow:hidden}
+  .ft__top{display:flex;justify-content:space-between;gap:4vw}
+  .ft__news h3{font-family:'Erode',Georgia,serif;font-weight:500;font-size:40px;line-height:46px;letter-spacing:-.01em;color:var(--cream)}
+  .ft__news p{margin-top:22px;max-width:360px;font-size:16px;line-height:24px;color:#A8988B}
+  .ft__form{display:flex;gap:10px;margin-top:26px}
+  .ft__form input{width:264px;height:48px;padding:0 18px;background:transparent;border:1px solid rgba(247,242,233,.22);color:var(--cream);font:500 14px 'DM Sans',sans-serif;outline:none;transition:border-color .25s}
+  .ft__form input::placeholder{color:#8C7B6E}
+  .ft__form input:focus{border-color:var(--copper)}
+  .ft__form button{height:48px;padding:0 22px;background:var(--bg-2);border:1px solid rgba(247,242,233,.22);color:var(--cream);font:500 14px 'DM Sans',sans-serif;cursor:pointer;position:relative;isolation:isolate;overflow:hidden;transition:border-color .5s cubic-bezier(.22,1,.36,1)}
+  .ft__form button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--copper-deep);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .ft__form button:hover{border-color:var(--copper-deep)}
+  .ft__form button:hover::before{transform:scaleX(1)}
+  .ft__msg{margin-top:12px;min-height:20px;font-size:14px;color:var(--copper)}
+  .ft__cols{display:flex;gap:clamp(32px,4.4vw,72px)}
+  .ft__cols > div{max-width:200px}
+  .ft h4{font-size:13px;line-height:16px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:#8C7B6E;margin-bottom:22px}
+  .ft ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .ft li a{font-size:20px;line-height:28px;color:var(--cream);transition:color .25s}
+  .ft li a:hover{color:var(--copper)}
+  .ft__big{margin-top:120px;font-family:'Erode',Georgia,serif;font-weight:500;font-size:20vw;line-height:.74;letter-spacing:-.03em;white-space:nowrap;color:var(--cream);user-select:none}
+  .ft__big span{display:inline-block}
+  .ft__bar{display:flex;justify-content:space-between;align-items:center;padding:30px 0 34px;font-size:15px;line-height:22px;color:#8C7B6E}
+  .ft__bar nav{display:flex;gap:22px}
+  .ft__bar a{transition:color .25s}
+  .ft__bar a:hover{color:var(--cream)}
+  .nav.solid{background:var(--cream);box-shadow:0 1px 0 rgba(51,37,29,.14);--ink:#33251D}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a href="#" class="nav__logo"><img src="assets/logo.png" alt="Trainwreck to Triumph — home"></a>
+  <nav class="nav__links" id="navLinks" aria-label="Main">
+    <a href="#shop">Shop</a><a href="#">Our Story</a><a href="#faq">Questions</a><a href="#contact">Contact Us</a>
+  </nav>
+  <div class="nav__right">
+    <a href="#" class="nav__cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart <b id="cartCount">0</b></a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero__stage">
+
+    <div class="col col--l" id="colL">
+      <div class="col__track">
+        <div class="side"><img src="assets/tt-journal.jpg" alt="Trainwreck to Triumph journal"></div>
+        <div class="side"><img src="assets/mug-brand.webp" alt="Trainwreck to Triumph copper mug"></div>
+        <div class="side"><img src="assets/journal-gratitude.jpg" alt="Gratitude journal"></div>
+        <div class="side"><img src="assets/encouragement-cards.webp" alt="Encouragement cards"></div>
+        <div class="side"><img src="assets/notebook-daily.jpg" alt="Daily notebook"></div>
+        <div class="side"><img src="assets/journal-green.jpg" alt="Evergreen gratitude journal"></div>
+        <div class="side"><img src="assets/tee-quote.jpg" alt="Quote t-shirt"></div>
+        <div class="side" aria-hidden="true"><img src="assets/tt-journal.jpg" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/mug-brand.webp" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/journal-gratitude.jpg" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/encouragement-cards.webp" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/notebook-daily.jpg" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/journal-green.jpg" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/tee-quote.jpg" alt=""></div>
+      </div>
+    </div>
+    <div class="col col--r" id="colR">
+      <div class="col__track">
+        <div class="side"><img src="assets/tee-inspirational.jpg" alt="Inspirational t-shirt"></div>
+        <div class="side"><img src="assets/mug-motivational.webp" alt="Motivational gold-rim mug"></div>
+        <div class="side"><img src="assets/tt-journal-stack.jpg" alt="Stack of Trainwreck to Triumph journals"></div>
+        <div class="side"><img src="assets/tee-quote.jpg" alt="Quote t-shirt"></div>
+        <div class="side"><img src="assets/mug-green.webp" alt="Evergreen matte mug"></div>
+        <div class="side"><img src="assets/tee-branded.jpg" alt="Branded t-shirt"></div>
+        <div class="side"><img src="assets/journal-growth.jpg" alt="Personal growth journal"></div>
+        <div class="side" aria-hidden="true"><img src="assets/tee-inspirational.jpg" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/mug-motivational.webp" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/tt-journal-stack.jpg" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/tee-quote.jpg" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/mug-green.webp" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/tee-branded.jpg" alt=""></div>
+        <div class="side" aria-hidden="true"><img src="assets/journal-growth.jpg" alt=""></div>
+      </div>
+    </div>
+
+    <div class="hero__head" id="head">
+      <div class="tag" aria-hidden="true">
+        <div class="tag__track">
+          <span class="tag__item">Journals <i></i></span><span class="tag__item">Apparel <i></i></span><span class="tag__item">Mugs <i></i></span><span class="tag__item">Cards <i></i></span>
+        </div>
+        <div class="tag__track">
+          <span class="tag__item">Journals <i></i></span><span class="tag__item">Apparel <i></i></span><span class="tag__item">Mugs <i></i></span><span class="tag__item">Cards <i></i></span>
+        </div>
+      </div>
+      <h1 class="hero__title">
+        <span class="ln"><span>Your derailments,</span></span>
+        <span class="ln"><span>turned into <em>destiny</em></span></span>
+      </h1>
+    </div>
+
+    <div class="card" id="card">
+      <img src="assets/teri-werner-book.webp" alt="Author Teri Werner holding her book Train Wreck to Triumph">
+      <div class="reveal__cap" id="cap">
+        <span>Every station of your journey</span>
+      </div>
+    </div>
+
+    <div class="hero__foot">
+      <div class="foot__txt">Journals, apparel and reminders<br>for every station of your journey</div>
+      <a href="#shop" class="foot__link">Shop the collection</a>
+    </div>
+
+    <div class="pillwrap"><div class="pill">
+      <span class="brand">Shop</span><span class="sep"></span>
+      <a href="#" data-label="Journals" aria-label="Journals"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v18M11 8h4"/></svg></a>
+      <a href="#" data-label="T-shirts" aria-label="T-shirts"><svg viewBox="0 0 24 24"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg></a>
+      <a href="#" data-label="Mugs" aria-label="Mugs"><svg viewBox="0 0 24 24"><path d="M4 6h12v11a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6z"/><path d="M16 9h2a2 2 0 0 1 0 4h-2"/></svg></a>
+      <a href="#" data-label="Encouragement cards" aria-label="Encouragement cards"><svg viewBox="0 0 24 24"><rect x="7" y="4" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg></a>
+    </div></div>
+
+  </div>
+</section>
+
+<!-- SHOP BY STYLE -->
+<section class="sbs" id="shop">
+  <h2>Shop by Style</h2>
+  <div class="sbs__grid">
+    <a href="#" class="sbs__tile"><div class="sbs__img"><img src="assets/sbs-journals.webp" alt="Row of leather journals" loading="lazy"></div><span>Journals</span></a>
+    <a href="#" class="sbs__tile"><div class="sbs__img"><img src="assets/sbs-tshirts.webp" alt="T-shirts" loading="lazy"></div><span>T-Shirts</span></a>
+    <a href="#" class="sbs__tile"><div class="sbs__img"><img src="assets/sbs-mugs.webp" alt="Mug" loading="lazy"></div><span>Mugs</span></a>
+    <a href="#" class="sbs__tile"><div class="sbs__img"><img src="assets/sbs-cards.webp" alt="Encouragement cards" loading="lazy"></div><span>Encouragement Cards</span></a>
+  </div>
+</section>
+
+<!-- NEW THIS SEASON (tabbed product grid + tall feature photo) -->
+<section class="nts">
+  <div class="nts__head">
+    <h2>New This Season</h2>
+    <div class="nts__tabs" role="tablist" aria-label="Product groups">
+      <button role="tab" aria-selected="true" data-tab="seasonal">Seasonal Picks</button>
+      <button role="tab" aria-selected="false" data-tab="best">Best Sellers</button>
+      <button role="tab" aria-selected="false" data-tab="new">New Arrivals</button>
+    </div>
+  </div>
+  <div class="nts__body">
+    <div class="nts__grid" id="ntsGrid" role="tabpanel" aria-live="polite"></div>
+    <a href="#" class="nts__feat">
+      <div class="nts__featimg" id="ntsSlides">
+        <img class="is-on" src="assets/feat-cards-affirm.webp?v=2" alt="A Little Reminder for your beautiful journey: affirmation cards on a table">
+        <img src="assets/feat-mugs-ceramic.webp?v=2" alt="Find Beauty in the Journey, From Trainwreck to Triumph: handmade ceramic mugs" loading="lazy">
+        <img src="assets/feat-tees-rack.webp?v=2" style="object-position:50% 6%" alt="Wear the Journey, From Trainwreck to Triumph: t-shirts on a rail" loading="lazy">
+        <img src="assets/feat-coach-desk.webp?v=2" alt="Find Beauty in the Journey, Grow, Reflect, Achieve: notebook and coaching cards" loading="lazy">
+        <div class="nts__dots" aria-hidden="true"></div>
+      </div>
+      <div class="nts__featcap">
+        <h3>Made For Hard Seasons</h3>
+        <p>Small daily reminders that the derailment is not the destination.</p>
+        <span class="pill-btn">Shop New In <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- JOURNEY BANNER (full-width photo with copy + buttons) -->
+<section class="jb" id="journey">
+  <div class="jb__frame">
+    <img src="assets/banner-journey.webp" alt="Trainwreck to Triumph journals, a copper mug, a folded tee and Embrace the Journey cards on a sunlit stone ledge" loading="lazy">
+    <div class="jb__copy">
+      <h2>Every Ending Is a<br><em>New Beginning</em></h2>
+      <p>Journals, reminders and keepsakes made to carry you from the hardest chapter to the one you were meant to write.</p>
+      <div class="jb__btns">
+        <a href="#shop" class="pill-btn">Explore the Collection <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#" class="jb__link">Read Teri's Story</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS: ROTATING CIRCLE OF PHOTOS -->
+<section class="stats" id="stats">
+  <div class="ring" id="ring" aria-hidden="true"></div>
+  <div class="stats__txt">
+    <span class="stats__tag">The Journey</span>
+    <h2>Four Stations From<span>Wreck To Triumph</span></h2>
+    <p>&ldquo;Your derailment is not your destination.&rdquo; &mdash; Teri Werner</p>
+    <a href="#shop" class="pill-btn">Shop Now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq2" id="faq">
+  <span class="stats__tag">FAQs</span>
+  <h2>Your Questions <span>Answered</span></h2>
+  <p>Here are the most common questions customers ask before buying from us.</p>
+  <a href="#contact" class="pill-btn">Get In Touch <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <div class="faq2__list">
+    <details><summary>What products do you offer?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>Journals, t-shirts, mugs and encouragement cards, all built around the four stations of the journey: train wreck, transition, transformation and triumph.</p></details>
+    <details><summary>Which journal should I start with?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>If you are in the middle of a hard season, start with the Guided Self-Reflection Journal. It follows the four stations step by step. The Gratitude and Personal Growth journals are lighter daily companions once you are ready to build new habits.</p></details>
+    <details><summary>How long does shipping take?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>Orders are packed within a few business days and tracking is emailed as soon as your parcel ships. Delivery times and rates are shown at checkout before you pay.</p></details>
+    <details><summary>Can I return or exchange an item?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>Yes. If something isn't right, contact us and we'll help with an exchange or return. Apparel can be exchanged for a different size as long as it is unworn.</p></details>
+    <details><summary>Do you offer gift or bulk orders?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>Yes. Journals, mugs and card packs make thoughtful gifts for friends, teams, support groups and events. Get in touch for bulk pricing and custom bundles.</p></details>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="ft" id="contact">
+  <div class="ft__top">
+    <div class="ft__news">
+      <h3>Stay on track</h3>
+      <p>Join our newsletter for new journals, encouragement and every step of the journey.</p>
+      <form class="ft__form" id="ftForm" novalidate>
+        <input type="email" id="ftEmail" placeholder="Enter your email" aria-label="Email address" required>
+        <button type="submit">Submit</button>
+      </form>
+      <div class="ft__msg" id="ftMsg" role="status"></div>
+    </div>
+    <div class="ft__cols">
+      <div>
+        <h4>Explore</h4>
+        <ul><li><a href="#hero">Home</a></li><li><a href="#shop">Shop</a></li><li><a href="#">Our Story</a></li><li><a href="#faq">Questions</a></li><li><a href="#contact">Contact</a></li></ul>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul><li><a href="#">Journals</a></li><li><a href="#">T-Shirts</a></li><li><a href="#">Mugs</a></li><li><a href="#">Encouragement Cards</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact Us</h4>
+        <ul><li><a href="mailto:">Email placeholder</a></li><li><a href="tel:">Phone placeholder</a></li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="ft__big" aria-hidden="true"><span>TRIUMPH</span></div>
+  <div class="ft__bar">
+    <nav><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></nav>
+    <span>&copy; <span id="year"></span> Trainwreck to Triumph. All rights reserved.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* smooth scroll */
+const lenis = new Lenis({ lerp: .09 });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add(t => lenis.raf(t * 1000));
+gsap.ticker.lagSmoothing(0);
+
+
+/* intro on load */
+const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
+intro
+  .from('.hero__title .ln span', { yPercent: 110, duration: 1.3, stagger: .12 })
+  .from('.tag', { opacity: 0, y: 10, duration: .9 }, '-=1')
+  .from('.col', { opacity: 0, y: 60, duration: 1.4, stagger: .12 }, '-=1.1')
+  .from('#card', { opacity: 0, duration: 1.2 }, '-=1.3')
+  .from('#card img', { scale: 1.2, duration: 1.6 }, '<')
+  .from('.hero__foot, .pillwrap', { opacity: 0, y: 16, duration: .9, stagger: .08 }, '-=1')
+  .from('.nav', { opacity: 0, y: -20, duration: .9 }, '-=1');
+
+/* scroll: sides drift up, bottom image rises then grows to full screen */
+const mm = gsap.matchMedia();
+mm.add({ desk: '(min-width: 821px)', mob: '(max-width: 820px)' }, ctx => {
+  const { desk } = ctx.conditions;
+  const W = () => innerWidth, H = () => innerHeight;
+  const w0 = () => W() * (desk ? .25 : .58);          // starting card width
+  const h0 = () => w0() * 1.24;                        // portrait card
+  const yStart = () => H() * (desk ? .74 : .70);       // peeks in from the bottom
+  const yMeet  = () => H() * (desk ? .53 : .50);       // top edge meets the second title line
+
+  /* starting state: centered horizontally, fixed size */
+  gsap.set('#card', { xPercent: -50, width: w0, height: h0, y: yStart});
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: .8, invalidateOnRefresh: true }
+  });
+
+  /* side columns drift up the whole time, at different speeds */
+  tl.to('#colL', { y: () => -H() * .95, duration: 1 }, 0)
+    .to('#colR', { y: () => -H() * .75, duration: 1 }, 0)
+    /* phase 1 — card rises at the SAME size until it reaches the second line */
+    .to('#card', { y: yMeet, duration: .28 }, 0)
+    /* phase 2 — stays centered and grows up and out until it fills the screen */
+    .to('#card', { y: 0, width: W, height: H, duration: .55, ease: 'power1.in' }, .28)
+    .to('.pill', { y: 120, opacity: 0, duration: .2 }, .5)
+    .to('.foot__txt', { opacity: 0, duration: .1 }, .72)
+    .to('#cap', { opacity: 1, duration: .15 }, .78)
+    /* photo fills the screen on a light backdrop: switch nav + footer text to dark brown */
+    .to(document.documentElement, { '--ink': '#33251D', '--ink-line': 'rgba(51,37,29,.25)', duration: .1 }, .72);
+});
+
+
+/* on-page links (#shop, #contact) scroll smoothly to their section, below the fixed nav */
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const id = a.getAttribute('href');
+  const target = id.length > 1 && document.querySelector(id);
+  if (!target) return;
+  e.preventDefault();
+  lenis.scrollTo(target, { offset: -80 });
+}));
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* footer wordmark: size the word so it spans the full content width, edge to edge */
+(() => {
+  const box = document.querySelector('.ft__big'), word = box.firstElementChild;
+  const fit = () => {
+    box.style.fontSize = '100px';
+    box.style.fontSize = (100 * box.clientWidth / word.getBoundingClientRect().width).toFixed(2) + 'px';
+  };
+  fit();
+  document.fonts && document.fonts.ready.then(fit);
+  addEventListener('resize', fit);
+})();
+
+/* footer newsletter: check the email, then thank the visitor (no signup service is connected yet) */
+document.getElementById('ftForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = document.getElementById('ftEmail'), msg = document.getElementById('ftMsg');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value.trim())) { msg.textContent = 'Enter a valid email address.'; inp.focus(); return; }
+  msg.textContent = "Thanks, you're on the list.";
+  inp.value = '';
+});
+
+/* nav gets a solid background once you are past the hero */
+const nav = document.getElementById('nav');
+const heroEl = document.getElementById('hero');
+lenis.on('scroll', ({ scroll }) => nav.classList.toggle('solid', scroll > heroEl.offsetHeight - 90));
+
+/* New This Season: three tabs of six products; each card swaps to a second photo on hover */
+(() => {
+  const P = (name, type, price, a, b, badge) => ({ name, type, price, a, b, badge });
+  const sets = {
+    seasonal: [
+      P('Classic Linen Journal', 'Journal', 34, 'journal-classic-navy.webp', 'journal-classic-green.webp', 'New in'),
+      P('Sunlit Stoneware Mug', 'Mug', 22, 'mug-sunlit-cream.png', 'mug-sunlit-ochre.png', 'New in'),
+      P('Everyday Essential Tee', 'T-Shirt', 28, 'tee-essential-ivory.png', 'tee-essential-olive.png', 'New in'),
+      P('Art Is Therapy Tee', 'T-Shirt', 28, 'tee-art-therapy-brown.png', 'tee-art-therapy-gold.png', 'New in'),
+      P('Blooming Encouragement Cards', 'Cards', 18, 'cards-one-day.webp', 'cards-blooming.webp', 'New in'),
+      P('Gratitude Ceramic Mug', 'Mug', 22, 'mug-gratitude-terracotta.png', 'mug-gratitude-ivory.png', 'New in')
+    ],
+    best: [
+      P('Motivational Gold-Rim Mug', 'Mug', 22, 'mug-motivational.webp', 'mug-grateful.jpg'),
+      P('Guided Self-Reflection Journal', 'Journal', 34, 'tt-journal-stack.jpg', 'tt-journal.jpg'),
+      P('Inspirational Tee', 'T-Shirt', 28, 'tee-inspirational.jpg', 'tee-quote.jpg'),
+      P('Daily Writing Notebook', 'Notebook', 18, 'notebook-daily.jpg', 'journal-growth.jpg'),
+      P('Grateful Mug', 'Mug', 20, 'mug-grateful.jpg', 'mug-black.jpg'),
+      P('Personal Growth Journal', 'Journal', 30, 'journal-growth.jpg', 'journal-green.jpg')
+    ],
+    new: [
+      P('Branded Triumph Tee', 'T-Shirt', 30, 'tee-branded.jpg', 'tee-inspirational.jpg', 'New in'),
+      P('Gratitude Journal', 'Journal', 30, 'journal-gratitude.jpg', 'journal-green.jpg', 'New in'),
+      P('Midnight Black Mug', 'Mug', 22, 'mug-black.jpg', 'mug-brand.webp', 'New in'),
+      P('Stone Speckle Mug', 'Mug', 22, 'mug-stone.jpg', 'mug-green.webp', 'New in'),
+      P('Encouragement Card Pack', 'Cards', 18, 'encouragement-cards.webp', 'tt-journal.jpg', 'New in'),
+      P('Daily Writing Notebook', 'Notebook', 18, 'notebook-daily.jpg', 'tt-journal-stack.jpg', 'New in')
+    ]
+  };
+  const grid = document.getElementById('ntsGrid');
+  const tabs = document.querySelectorAll('.nts__tabs button');
+  const render = key => {
+    grid.innerHTML = sets[key].map(p => `
+      <a href="#" class="pc">
+        <div class="pc__img">
+          <img src="assets/${p.a}" alt="${p.name}" loading="lazy"><img src="assets/${p.b}" alt="" loading="lazy">
+          ${p.badge ? `<span class="pc__badge">${p.badge}</span>` : ''}
+          <span class="pc__quick">Quick view</span>
+        </div>
+        <h3>${p.name}</h3>
+        <span class="pc__price">USD $${p.price.toFixed(2)}</span>
+        <span class="pc__type">${p.type}</span>
+      </a>`).join('');
+  };
+  render('seasonal');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    if (t.getAttribute('aria-selected') === 'true') return;
+    tabs.forEach(b => b.setAttribute('aria-selected', b === t));
+    gsap.to(grid.children, { opacity: 0, y: 12, duration: .25, stagger: .03, ease: 'power2.in', onComplete: () => {
+      render(t.dataset.tab);
+      gsap.from(grid.children, { opacity: 0, y: 24, duration: .7, stagger: .06, ease: 'power3.out' });
+    }});
+  }));
+  /* both sections ease in as they scroll into view */
+  gsap.from('#ntsGrid .pc, .nts__feat', { opacity: 0, y: 40, duration: 1, stagger: .07, ease: 'power3.out',
+    scrollTrigger: { trigger: '.nts__body', start: 'top 80%', once: true } });
+  gsap.from('.sbs__tile', { opacity: 0, y: 40, duration: 1, stagger: .1, ease: 'power3.out',
+    scrollTrigger: { trigger: '.sbs__grid', start: 'top 82%', once: true } });
+})();
+
+/* New This Season feature photo: crossfades to the next image every 5s */
+(() => {
+  const box = document.getElementById('ntsSlides');
+  const imgs = [...box.querySelectorAll('img')];
+  const dotsBox = box.querySelector('.nts__dots');
+  const DUR = 5000;
+  dotsBox.style.setProperty('--dur', DUR + 'ms');
+  dotsBox.innerHTML = imgs.map(() => '<i></i>').join('');
+  const dots = [...dotsBox.children];
+  let i = 0;
+  const show = n => {
+    imgs[i].classList.remove('is-on'); dots[i].classList.remove('is-on');
+    i = n % imgs.length;
+    void dots[i].offsetWidth;                       // restart the progress bar
+    imgs[i].classList.add('is-on'); dots[i].classList.add('is-on');
+  };
+  dots[0].classList.add('is-on');
+  setInterval(() => show(i + 1), DUR);
+})();
+
+/* Journey banner: photo drifts slowly (parallax), copy rises in once */
+gsap.fromTo('.jb__frame img', { yPercent: -6 }, { yPercent: 6, ease: 'none',
+  scrollTrigger: { trigger: '.jb__frame', start: 'top bottom', end: 'bottom top', scrub: .6 } });
+gsap.from('.jb__copy > *', { opacity: 0, y: 30, duration: 1, stagger: .12, ease: 'power3.out',
+  scrollTrigger: { trigger: '.jb__frame', start: 'top 70%', once: true } });
+
+/* eye button follows the pointer over the large product photos */
+document.querySelectorAll('.pgrid2 .item__img').forEach(box => {
+  const eye = box.querySelector('.eye');
+  box.addEventListener('mousemove', e => {
+    const r = box.getBoundingClientRect();
+    eye.style.left = (e.clientX - r.left) + 'px';
+    eye.style.top = (e.clientY - r.top) + 'px';
+  });
+});
+
+/* stats ring: 24 round photos on a circle that turns as you scroll past */
+(() => {
+  const ring = document.getElementById('ring');
+  const srcs = ['tt-journal.jpg','mug-brand.webp','tee-quote.jpg','journal-green.jpg','encouragement-cards.webp','mug-motivational.webp',
+                'journal-gratitude.jpg','tee-branded.jpg','notebook-daily.jpg','mug-green.webp','journal-growth.jpg','tee-inspirational.jpg'];
+  const sizes = [98, 120, 134, 139, 134, 120];          // photo sizes cycle like the reference
+  const N = 24, R = 505;                                 // number of photos, circle radius (px)
+  const orbs = Array.from({ length: N }, (_, i) => {
+    const d = document.createElement('div');
+    d.className = 'orb';
+    d.style.width = d.style.height = (sizes[i % sizes.length] + 12) + 'px';
+    d.innerHTML = `<img src="assets/${srcs[i % srcs.length]}" alt="" loading="lazy">`;
+    ring.appendChild(d);
+    return d;
+  });
+  const st = { a: 0 };
+  const place = () => orbs.forEach((d, i) => {
+    const t = (i / N * 360 - 90 + st.a) * Math.PI / 180;
+    d.style.transform = `translate(-50%,-50%) translate(${(Math.cos(t) * R).toFixed(1)}px,${(Math.sin(t) * R).toFixed(1)}px)`;
+  });
+  gsap.fromTo(st, { a: -30 }, { a: 30, ease: 'none', onUpdate: place,
+    scrollTrigger: { trigger: '#stats', start: 'top bottom', end: 'bottom top', scrub: .6 } });
+  place();
+})();
+
+/* FAQ: springy open/close — the card's height eases out with a small overshoot,
+   the chevron flips, and the answer fades and slides into place */
+document.querySelectorAll('.faq2 details').forEach(d => {
+  const sum = d.querySelector('summary'), ans = d.querySelector('p');
+  const spring = 'cubic-bezier(.22,1.25,.36,1)';
+  let anim = null;
+  if (d.open) d.classList.add('is-open');
+  sum.addEventListener('click', e => {
+    e.preventDefault();
+    const from = d.offsetHeight;
+    if (anim) anim.cancel();
+    const opening = !d.classList.contains('is-open');
+    d.classList.toggle('is-open', opening);
+    if (opening) d.open = true;
+    const to = opening ? d.offsetHeight : sum.offsetHeight + (d.offsetHeight - d.clientHeight);
+    anim = d.animate({ height: [from + 'px', to + 'px'] }, { duration: opening ? 550 : 420, easing: opening ? spring : 'cubic-bezier(.4,0,.2,1)' });
+    ans.animate(opening
+      ? { opacity: [0, 1], transform: ['translateY(-8px)', 'translateY(0)'], filter: ['blur(3px)', 'blur(0)'] }
+      : { opacity: [1, 0], transform: ['translateY(0)', 'translateY(-6px)'] },
+      { duration: opening ? 450 : 250, delay: opening ? 80 : 0, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+    anim.onfinish = () => { anim = null; if (!opening) d.open = false; };
+  });
+  d.addEventListener('toggle', () => ScrollTrigger.refresh());
+});
+</script>
+</body>
+</html>
